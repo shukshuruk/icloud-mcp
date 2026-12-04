@@ -6,6 +6,8 @@ import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
 import * as iam from "aws-cdk-lib/aws-iam";
 import * as lambda from "aws-cdk-lib/aws-lambda";
 import * as logs from "aws-cdk-lib/aws-logs";
+import * as scheduler from "aws-cdk-lib/aws-scheduler";
+import * as schedulerTargets from "aws-cdk-lib/aws-scheduler-targets";
 import * as ssm from "aws-cdk-lib/aws-ssm";
 import { Construct } from "constructs";
 
@@ -89,6 +91,19 @@ export class IcloudMcpStack extends Stack {
     });
 
     // OAuth is enforced by the app itself (every /mcp request needs a Cognito-backed token).
+    // Keep one instance warm: a cold start takes ~6 s, longer than Claude waits when it lists a
+    // connector's tools at the start of a chat or scheduled task (the connector is then missing).
+    // ~10,800 invocations/month each, within the EventBridge Scheduler (14M) and Lambda (1M) free tiers.
+    new scheduler.Schedule(this, "KeepWarm", {
+      description: `Keeps ${functionName} warm so Claude doesn't time out on a cold start`,
+      schedule: scheduler.ScheduleExpression.rate(Duration.minutes(4)),
+      target: new schedulerTargets.LambdaInvoke(fn, {
+        input: scheduler.ScheduleTargetInput.fromObject({ source: "keep-warm" }),
+        retryAttempts: 0,
+        maxEventAge: Duration.minutes(1),
+      }),
+    });
+
     const fnUrl = fn.addFunctionUrl({ authType: lambda.FunctionUrlAuthType.NONE });
 
     // --- Cognito: who may use the connector (only users you create) ---

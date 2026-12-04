@@ -245,6 +245,14 @@ def main() -> None:
 
     mcp.auth = build_auth(region, rc)
 
+    # The keep-warm schedule invokes the function directly; the Web Adapter forwards such
+    # non-HTTP events as POST /events. Answer them without touching iCloud/Ultrahuman.
+    @mcp.custom_route("/events", methods=["POST"])
+    async def keep_warm(request):
+        from starlette.responses import JSONResponse
+
+        return JSONResponse({"status": "warm"})
+
     public_host = urlparse(rc["base_url"]).hostname
     port = int(os.getenv("AWS_LWA_PORT") or os.getenv("PORT") or "8080")
     logger.info("Starting iCloud MCP for Lambda at %s (read_only=%s)", rc["base_url"], config.READ_ONLY)
