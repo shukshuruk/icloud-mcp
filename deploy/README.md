@@ -9,7 +9,7 @@ Claude ──HTTPS──▶ Lambda Function URL ──▶ Lambda (arm64, Web Ada
 
 - **Read-only by default** (`ICLOUD_READ_ONLY=true`): only list/search/get tools exist. Mail is
   opened read-only and fetched with `BODY.PEEK`, so reading doesn't mark messages as read.
-- Only the iCloud account in Secrets Manager is used. Client-supplied iCloud credentials are ignored.
+- Only the iCloud account stored in Parameter Store is used. Client-supplied iCloud credentials are ignored.
 - Only Cognito users you create can sign in. Self sign-up is off and MFA is required.
 - **Always-free services only**: Lambda (1M requests/month), a Function URL, DynamoDB provisioned
   1 RCU / 1 WCU (the free allowance is 25/25), Cognito Lite (10,000 users/month), SSM standard
@@ -37,7 +37,7 @@ Optional context flags:
 - `-c webAdapterLayerVersion=<n>`: check the latest version in the
   [Lambda Web Adapter docs](https://awslabs.github.io/aws-lambda-web-adapter/getting-started/zip-packages.html)
 
-Note the outputs: `McpServerUrl`, `IcloudSecretName` and `UserPoolId`.
+Note the outputs: `McpServerUrl`, `IcloudParameterName` and `UserPoolId`.
 
 `alertEmail` creates a budget that e-mails you as soon as actual spend exceeds $0.01. Confirm the
 subscription e-mail AWS sends you.
