@@ -39,8 +39,9 @@ Optional context flags:
 
 Note the outputs: `McpServerUrl`, `IcloudParameterName` and `UserPoolId`.
 
-`alertEmail` creates a budget that e-mails you as soon as actual spend exceeds $0.01. Confirm the
-subscription e-mail AWS sends you.
+`alertEmail` creates a budget that e-mails you as soon as actual spend exceeds $0.01 (no
+confirmation needed). Pass it on every deploy, or the budget is removed. Don't put it in `cdk.json`:
+this repository is public.
 
 ## 2. Store your iCloud credentials
 
