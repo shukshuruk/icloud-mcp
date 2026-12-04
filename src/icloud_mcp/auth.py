@@ -48,7 +48,8 @@ def _request_headers() -> dict:
 
 def get_credentials() -> tuple[str, str]:
     """Return ``(email, app_specific_password)`` for the current request."""
-    headers = _request_headers()
+    # Single-user deployments ignore client-supplied credentials entirely.
+    headers = _request_headers() if config.ACCEPT_REQUEST_CREDENTIALS else {}
 
     email: str | None = headers.get("x-apple-email")
     password: str | None = headers.get("x-apple-app-specific-password")

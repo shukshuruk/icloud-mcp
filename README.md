@@ -51,6 +51,13 @@ Every tool carries MCP annotations (`readOnlyHint`, `destructiveHint`) so client
 - **Only iCloud hosts** are ever contacted with the account's credentials: calendar, event and contact URLs on any other host are rejected, and mail headers are validated against injection.
 - **Outbound recipients** can be restricted with `EMAIL_SEND_ALLOWLIST=@mycompany.com,partner@example.com`; it applies to `email_send`, `email_save_draft` and calendar invitations, so a prompt-injected agent cannot mail data to arbitrary addresses.
 
+
+## Read-only mode and AWS Lambda (this fork)
+
+- `ICLOUD_READ_ONLY=true` exposes only read tools (list/search/get). Write and destructive tools are not registered at all.
+- `ICLOUD_ACCEPT_REQUEST_CREDENTIALS=false` ignores iCloud credentials sent by clients, so only the server's own account is used.
+- `deploy/` contains an AWS CDK stack for a single-user, OAuth-protected (Cognito) deployment on Lambda. See [deploy/README.md](deploy/README.md).
+
 ## Requirements
 
 - Python 3.11+ (tested on 3.12 and 3.14) or Docker

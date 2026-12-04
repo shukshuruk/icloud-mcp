@@ -86,6 +86,15 @@ class Config:
     # Which tool groups to expose: any of calendar, contacts, email (alias: mail).
     ENABLED_CATEGORIES: frozenset[str] = _parse_categories(os.getenv("ICLOUD_ENABLED_CATEGORIES"))
 
+    # Read-only mode: register only tools annotated read-only (list/search/get). Tools that
+    # send mail, create/update/delete events or contacts, move or flag mail are not exposed.
+    READ_ONLY: bool = bool(_env_bool("ICLOUD_READ_ONLY", False))
+
+    # Accept iCloud credentials sent by the client (X-Apple-* headers / HTTP Basic auth).
+    # Single-user deployments should set this to false so only the server's own account
+    # (environment / secret store) is ever used.
+    ACCEPT_REQUEST_CREDENTIALS: bool = bool(_env_bool("ICLOUD_ACCEPT_REQUEST_CREDENTIALS", True))
+
     # How rich text stored in iCloud fields (event notes/location, contact notes)
     # is returned: "markdown" keeps links/emphasis/lists, "text" renders to plain
     # text, "raw" leaves it untouched.

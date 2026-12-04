@@ -39,16 +39,22 @@ mcp = FastMCP(
     website_url="https://github.com/mike-tih/icloud-mcp",
 )
 
-def tool(category: str, **kwargs):
-    """Register a tool only when its category is enabled (ICLOUD_ENABLED_CATEGORIES)."""
-    if category not in config.ENABLED_CATEGORIES:
-        return lambda fn: fn
-    return mcp.tool(**kwargs)
-
-
 READ_ONLY = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": True}
 WRITE = {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": True}
 DESTRUCTIVE = {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False, "openWorldHint": True}
+
+
+def tool(category: str, **kwargs):
+    """Register a tool only when its category is enabled (ICLOUD_ENABLED_CATEGORIES).
+
+    In read-only mode (ICLOUD_READ_ONLY) only tools annotated READ_ONLY are registered,
+    so write and destructive tools do not exist for the client at all.
+    """
+    if category not in config.ENABLED_CATEGORIES:
+        return lambda fn: fn
+    if config.READ_ONLY and kwargs.get("annotations") is not READ_ONLY:
+        return lambda fn: fn
+    return mcp.tool(**kwargs)
 
 
 # ---------------------------------------------------------------------------

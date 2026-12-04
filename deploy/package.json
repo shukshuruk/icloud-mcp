@@ -1,0 +1,22 @@
+{
+  "name": "icloud-mcp-deploy",
+  "private": true,
+  "bin": {
+    "icloud-mcp-deploy": "bin/app.ts"
+  },
+  "scripts": {
+    "build": "../scripts/build_lambda.sh",
+    "synth": "npm run build && cdk synth",
+    "deploy": "npm run build && cdk deploy"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "2.278.0",
+    "constructs": "10.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "aws-cdk": "2.1149.0",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  }
+}

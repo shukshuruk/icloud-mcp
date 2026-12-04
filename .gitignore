@@ -45,3 +45,7 @@ htmlcov/
 .venv/
 .ruff_cache/
 uv.lock
+
+# deploy/ CDK sources and dependency lock are tracked
+!deploy/lib/
+!uv.lock
