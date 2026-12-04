@@ -1,18 +1,21 @@
 # Deploy to AWS Lambda (single user, read-only, OAuth)
 
 ```
-Claude ──HTTPS──▶ API Gateway (HTTP API, 5 req/s) ──▶ Lambda (arm64, Web Adapter + FastMCP)
-                                                        ├─ Cognito user pool (login + TOTP MFA)
-                                                        ├─ Secrets Manager (iCloud app-specific password)
-                                                        └─ DynamoDB (OAuth state, Fernet-encrypted)
+Claude ──HTTPS──▶ Lambda Function URL ──▶ Lambda (arm64, Web Adapter + FastMCP)
+                                           ├─ Cognito user pool, Lite tier (login + TOTP MFA)
+                                           ├─ SSM Parameter Store SecureString (iCloud app-specific password)
+                                           └─ DynamoDB, provisioned 1/1 (OAuth state, Fernet-encrypted)
 ```
 
 - **Read-only by default** (`ICLOUD_READ_ONLY=true`): only list/search/get tools exist. Mail is
   opened read-only and fetched with `BODY.PEEK`, so reading doesn't mark messages as read.
 - Only the iCloud account in Secrets Manager is used. Client-supplied iCloud credentials are ignored.
 - Only Cognito users you create can sign in. Self sign-up is off and MFA is required.
-- Approximate cost: under $1/month (two secrets at $0.40 each; Lambda, API Gateway and DynamoDB
-  usually stay in the free tier for one person).
+- **Always-free services only**: Lambda (1M requests/month), a Function URL, DynamoDB provisioned
+  1 RCU / 1 WCU (the free allowance is 25/25), Cognito Lite (10,000 users/month), SSM standard
+  parameters, CloudWatch Logs (7-day retention) and an AWS Budget alert. The only non-free item is
+  the CDK bootstrap S3 bucket holding the ~45 MB code zip, which costs a fraction of a cent per month.
+  API Gateway, Secrets Manager, SMS MFA and custom KMS keys are deliberately not used.
 
 ## Prerequisites
 
@@ -26,7 +29,7 @@ Claude ──HTTPS──▶ API Gateway (HTTP API, 5 req/s) ──▶ Lambda (ar
 cd deploy
 npm ci
 npx cdk bootstrap                      # once per account/region
-npm run deploy -- -c timezone=Europe/Berlin
+npm run deploy -- -c timezone=Europe/Berlin -c alertEmail=you@example.com
 ```
 
 Optional context flags:
@@ -36,17 +39,21 @@ Optional context flags:
 
 Note the outputs: `McpServerUrl`, `IcloudSecretName` and `UserPoolId`.
 
+`alertEmail` creates a budget that e-mails you as soon as actual spend exceeds $0.01. Confirm the
+subscription e-mail AWS sends you.
+
 ## 2. Store your iCloud credentials
 
-Use the **Secrets Manager console**, so the password doesn't end up in your shell history. Open the
-`IcloudSecretName` secret → Retrieve secret value → Edit, and set:
+Use the **Systems Manager → Parameter Store console**, so the password doesn't end up in your shell
+history. Create a parameter named `/icloud-mcp/icloud-credentials` with Tier **Standard**, Type
+**SecureString** and KMS key **alias/aws/ssm** (the default, which is free), and this value:
 
 ```json
 {"email": "you@icloud.com", "app_specific_password": "xxxx-xxxx-xxxx-xxxx"}
 ```
 
-The server reads the secret at cold start. After changing it, force a restart:
-`aws lambda update-function-configuration --function-name <ServerFunction> --description "rotated $(date +%s)"`.
+The server reads it at cold start. After changing it, force a restart:
+`aws lambda update-function-configuration --function-name icloud-mcp-server --description "rotated $(date +%s)"`.
 
 ## 3. Create your login
 

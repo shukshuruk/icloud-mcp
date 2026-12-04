@@ -27,7 +27,7 @@ icloud-mcp = "icloud_mcp.server:main"
 Repository = "https://github.com/mike-tih/icloud-mcp"
 
 [project.optional-dependencies]
-# AWS Lambda deployment (deploy/): Secrets Manager + encrypted DynamoDB OAuth state
+# AWS Lambda deployment (deploy/): SSM parameters, Cognito, encrypted DynamoDB OAuth state
 lambda = [
     "boto3>=1.34",
     "py-key-value-aio[dynamodb,wrappers-encryption]",
