@@ -30,7 +30,7 @@ export class IcloudMcpStack extends Stack {
     };
     const readOnly = ctx("readOnly", "true")!;
     const timezone = ctx("timezone", "UTC")!;
-    const layerVersion = ctx("webAdapterLayerVersion", "27")!;
+    const layerVersion = ctx("webAdapterLayerVersion", "30")!;
     const domainPrefix = ctx("cognitoDomainPrefix", `icloud-mcp-${this.account}`)!;
     const alertEmail = ctx("alertEmail");
     const reservedConcurrency = ctx("reservedConcurrency");
@@ -70,7 +70,7 @@ export class IcloudMcpStack extends Stack {
           `arn:aws:lambda:${this.region}:753240598075:layer:LambdaAdapterLayerArm64:${layerVersion}`,
         ),
       ],
-      memorySize: 1024,
+      memorySize: 512, // new-account (Free plan) maximum
       timeout: Duration.seconds(60),
       logGroup,
       reservedConcurrentExecutions: reservedConcurrency ? Number(reservedConcurrency) : undefined,

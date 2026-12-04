@@ -92,7 +92,7 @@ def build_auth(region: str, rc: dict):
         u.strip() for u in os.getenv("MCP_ALLOWED_REDIRECT_URIS", DEFAULT_REDIRECT_URIS).split(",") if u.strip()
     ]
     # jwt_signing_key is left unset: FastMCP derives it from the client secret (HKDF).
-    return AWSCognitoProvider(
+    provider = AWSCognitoProvider(
         user_pool_id=rc["user_pool_id"],
         aws_region=region,
         client_id=rc["client_id"],
@@ -100,8 +100,13 @@ def build_auth(region: str, rc: dict):
         base_url=rc["base_url"],
         allowed_client_redirect_uris=redirect_uris,
         client_storage=storage,
-        client_registration_ttl_seconds=CLIENT_REGISTRATION_TTL_SECONDS,
     )
+    # Registration is unauthenticated, so let unused registrations expire instead of piling
+    # up in DynamoDB. AWSCognitoProvider (FastMCP 4.2) doesn't expose this OAuthProxy option.
+    if not hasattr(provider, "_client_registration_ttl_seconds"):
+        raise RuntimeError("FastMCP changed: cannot set client registration TTL; review build_auth()")
+    provider._client_registration_ttl_seconds = CLIENT_REGISTRATION_TTL_SECONDS
+    return provider
 
 
 def main() -> None:

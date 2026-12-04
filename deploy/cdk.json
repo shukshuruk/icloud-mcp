@@ -2,7 +2,7 @@
   "app": "npx tsx bin/app.ts",
   "context": {
     "timezone": "Europe/Berlin",
-    "webAdapterLayerVersion": "27",
+    "webAdapterLayerVersion": "30",
     "readOnly": "true"
   }
 }
